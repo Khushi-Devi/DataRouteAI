@@ -132,13 +132,14 @@ def optimize_routes(route_results, weights):
 
         # Reliability:
         # higher is better
-        reliability_score = normalize(
-            route["total_reliability"],
-            min_reliability,
-            max_reliability
-        )
-
-        reliability_score = 1 - reliability_score
+        if min_reliability == max_reliability:
+            reliability_score = 0.0
+        else:
+            reliability_score = 1 - normalize(
+                route["total_reliability"],
+                min_reliability,
+                max_reliability
+            )
 
         # -----------------------------------------------------
         # Weighted multi-objective score
@@ -150,6 +151,17 @@ def optimize_routes(route_results, weights):
             + normalized_weights["latency"] * latency_score
             + normalized_weights["reliability"] * reliability_score
         )
+        cost_contribution = (
+            normalized_weights["cost"] * cost_score
+        )
+
+        latency_contribution = (
+            normalized_weights["latency"] * latency_score
+        )
+
+        reliability_contribution = (
+            normalized_weights["reliability"] * reliability_score
+        )
 
         scored_routes.append({
             "route_id": route["route_id"],
@@ -160,16 +172,20 @@ def optimize_routes(route_results, weights):
             "total_latency_ms": route["total_latency_ms"],
             "total_packet_loss_pct": route["total_packet_loss_pct"],
             "total_reliability": route["total_reliability"],
+            "hop_evaluations": route["hops"],
 
             "normalized_cost": round(cost_score, 6),
             "normalized_latency": round(latency_score, 6),
             "normalized_reliability": round(
-                reliability_score,
-                6
-            ),
-
+                reliability_score, 6),
+            "score_contributions": {
+                        "cost": round(cost_contribution, 6),
+                        "latency": round(latency_contribution, 6),
+                        "reliability": round(reliability_contribution, 6)
+                    },
             "score": round(final_score, 6)
         })
+
 
     # ---------------------------------------------------------
     # 5. Sort by final score
