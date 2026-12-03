@@ -1,161 +1,268 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>DataRoute AI</title>
-
     <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
+<div class="app-shell">
 
-    <div class="container">
+    <header class="topbar">
+        <a class="brand" href="#">
+            <span class="brand-mark">D</span>
+            <span>DataRoute <span class="brand-ai">AI</span></span>
+        </a>
+        <div class="topbar-right">
+            <span class="system-dot"></span>
+            <span>Routing system</span>
+        </div>
+    </header>
 
-        <header>
-            <h1>DataRoute AI</h1>
-            <p>Multi-Cloud Egress Cost Minimizer & Dynamic Proxy Router</p>
-        </header>
-
-        <section class="card">
-
-            <h2>Route Optimization</h2>
-
-            <div class="form-group">
-                <label for="source">Source Region</label>
-
-                <select id="source">
-                    <option value="AWS_SIN">AWS Singapore</option>
-                    <option value="AWS_MUM">AWS Mumbai</option>
-                    <option value="AWS_HYD">AWS Hyderabad</option>
-
-                    <option value="GCP_MUM">GCP Mumbai</option>
-                    <option value="GCP_DEL">GCP Delhi</option>
-                    <option value="GCP_SIN">GCP Singapore</option>
-
-                    <option value="AZURE_CIN">Azure Central India</option>
-                    <option value="AZURE_SIN">Azure South India</option>
-                    <option value="AZURE_SEA">Azure Southeast Asia</option>
-                </select>
+    <main>
+        <section class="hero">
+            <div>
+                <div class="eyebrow">INTELLIGENT NETWORK ROUTING</div>
+                <h1>Find your <span>best route.</span></h1>
+                <p class="hero-description">
+                    Evaluate network paths using predicted traffic, latency,
+                    cost and reliability.
+                </p>
             </div>
-
-            <div class="form-group">
-                <label for="destination">Destination Region</label>
-
-                <select id="destination">
-                    <option value="AWS_MUM">AWS Mumbai</option>
-                    <option value="AWS_HYD">AWS Hyderabad</option>
-                    <option value="AWS_SIN">AWS Singapore</option>
-
-                    <option value="GCP_MUM">GCP Mumbai</option>
-                    <option value="GCP_DEL">GCP Delhi</option>
-                    <option value="GCP_SIN">GCP Singapore</option>
-
-                    <option value="AZURE_CIN">Azure Central India</option>
-                    <option value="AZURE_SIN">Azure South India</option>
-                    <option value="AZURE_SEA">Azure Southeast Asia</option>
-                </select>
+            <div class="hero-decoration">
+                <div class="orbit orbit-one"></div>
+                <div class="orbit orbit-two"></div>
+                <div class="orbit-center"><span></span></div>
             </div>
-
-            <div class="form-group">
-                <label for="volume">Traffic Volume (GB)</label>
-
-                <input
-                    type="number"
-                    id="volume"
-                    value="500"
-                    min="0.01"
-                    step="0.01"
-                >
-            </div>
-
-            <h3>Optimization Priority</h3>
-
-            <div class="priority">
-                <label>
-                    Cost
-                    <span id="costValue">33%</span>
-                </label>
-
-                <input
-                    type="range"
-                    id="cost"
-                    min="0"
-                    max="100"
-                    value="33"
-                >
-            </div>
-
-            <div class="priority">
-                <label>
-                    Latency
-                    <span id="latencyValue">34%</span>
-                </label>
-
-                <input
-                    type="range"
-                    id="latency"
-                    min="0"
-                    max="100"
-                    value="34"
-                >
-            </div>
-
-            <div class="priority">
-                <label>
-                    Reliability
-                    <span id="reliabilityValue">33%</span>
-                </label>
-
-                <input
-                    type="range"
-                    id="reliability"
-                    min="0"
-                    max="100"
-                    value="33"
-                >
-            </div>
-
-            <button id="optimizeButton">
-                Find Best Route
-            </button>
-
         </section>
 
+        <section class="workspace">
 
-        <section id="result" class="card result hidden">
-
-            <h2>Recommended Route</h2>
-
-            <div id="route"></div>
-
-            <div class="metrics">
-
+            <div class="section-heading">
                 <div>
-                    <span>Cost</span>
-                    <strong id="costResult"></strong>
+                    <span class="section-kicker">01 / CONFIGURATION</span>
+                    <h2>Route configuration</h2>
                 </div>
-
-                <div>
-                    <span>Latency</span>
-                    <strong id="latencyResult"></strong>
-                </div>
-
-                <div>
-                    <span>Reliability</span>
-                    <strong id="reliabilityResult"></strong>
-                </div>
-
+                <span class="section-note">Define your network requirements</span>
             </div>
 
-            <p id="explanation"></p>
+            <div class="configuration-card">
 
+                <div class="route-inputs">
+                    <div class="field-group">
+                        <label for="source">SOURCE REGION</label>
+                        <select id="source">
+                            <option value="AWS_HYD">AWS Hyderabad</option>
+                            <option value="AWS_MUM">AWS Mumbai</option>
+                            <option value="AWS_SIN">AWS Singapore</option>
+                            <option value="GCP_MUM">GCP Mumbai</option>
+                            <option value="GCP_DEL">GCP Delhi</option>
+                            <option value="GCP_SIN">GCP Singapore</option>
+                            <option value="AZURE_CIN">Azure Chennai</option>
+                            <option value="AZURE_SIN">Azure Singapore</option>
+                            <option value="AZURE_SEA">Azure Seattle</option>
+                        </select>
+                    </div>
+
+                    <div class="route-connector">
+                        <span></span>
+                        <span class="connector-line"></span>
+                        <span></span>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="destination">DESTINATION REGION</label>
+                        <select id="destination">
+                            <option value="AWS_MUM">AWS Mumbai</option>
+                            <option value="AWS_HYD">AWS Hyderabad</option>
+                            <option value="AWS_SIN">AWS Singapore</option>
+                            <option value="GCP_MUM">GCP Mumbai</option>
+                            <option value="GCP_DEL">GCP Delhi</option>
+                            <option value="GCP_SIN">GCP Singapore</option>
+                            <option value="AZURE_CIN">Azure Chennai</option>
+                            <option value="AZURE_SIN">Azure Singapore</option>
+                            <option value="AZURE_SEA">Azure Seattle</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group volume-field">
+                        <label for="volume">TRAFFIC VOLUME</label>
+                        <div class="input-with-unit">
+                            <input id="volume" type="number" min="0.1" step="0.1" value="500">
+                            <span>GB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="priority-divider"></div>
+
+                <div class="priority-heading">
+                    <div>
+                        <label class="section-kicker">02 / OPTIMIZATION PREFERENCES</label>
+                        <h3>What matters most?</h3>
+                        <p>Adjust each priority independently. Higher values mean greater importance.</p>
+                    </div>
+                    <span class="priority-scale">0 — 100</span>
+                </div>
+
+                <div class="priority-controls">
+
+                    <div class="priority-item">
+                        <div class="priority-icon cost-icon">$</div>
+                        <div class="priority-name">
+                            <strong>Cost</strong>
+                            <span>Lower transfer cost</span>
+                        </div>
+                        <input class="priority-slider" id="costSlider"
+                               type="range" min="0" max="100" value="33">
+                        <input class="priority-number" id="costWeight"
+                               type="number" min="0" max="100" value="33"
+                               aria-label="Cost priority">
+                    </div>
+
+                    <div class="priority-item">
+                        <div class="priority-icon latency-icon">↗</div>
+                        <div class="priority-name">
+                            <strong>Latency</strong>
+                            <span>Faster data transfer</span>
+                        </div>
+                        <input class="priority-slider" id="latencySlider"
+                               type="range" min="0" max="100" value="34">
+                        <input class="priority-number" id="latencyWeight"
+                               type="number" min="0" max="100" value="34"
+                               aria-label="Latency priority">
+                    </div>
+
+                    <div class="priority-item">
+                        <div class="priority-icon reliability-icon">✓</div>
+                        <div class="priority-name">
+                            <strong>Reliability</strong>
+                            <span>More dependable paths</span>
+                        </div>
+                        <input class="priority-slider" id="reliabilitySlider"
+                               type="range" min="0" max="100" value="33">
+                        <input class="priority-number" id="reliabilityWeight"
+                               type="number" min="0" max="100" value="33"
+                               aria-label="Reliability priority">
+                    </div>
+
+                </div>
+
+                <div class="priority-footer">
+                    <span><span class="info-icon">i</span> Priorities are normalized by the optimizer.</span>
+                    <button id="optimizeBtn" class="optimize-button">
+                        <span>Find optimal route</span>
+                        <span class="button-arrow">→</span>
+                    </button>
+                </div>
+
+                <div id="status" class="status-message" role="status"></div>
+            </div>
+
+            <section id="result" class="results-section hidden">
+
+                <div class="section-heading result-heading">
+                    <div>
+                        <span class="section-kicker">03 / OPTIMIZATION RESULTS</span>
+                        <h2>Routing analysis</h2>
+                    </div>
+                    <span class="result-status"><span></span> Analysis complete</span>
+                </div>
+
+                <div class="recommendation-card">
+                    <div class="recommendation-top">
+                        <div>
+                            <span class="recommendation-label">RECOMMENDED ROUTE</span>
+                            <h3 id="route">—</h3>
+                        </div>
+                        <span id="routeType" class="route-type">—</span>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <div class="metric">
+                            <span class="metric-label">TOTAL COST</span>
+                            <strong id="totalCost">—</strong>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">ADJUSTED LATENCY</span>
+                            <strong id="totalLatency">—</strong>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">RELIABILITY</span>
+                            <strong id="totalReliability">—</strong>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">OPTIMIZATION SCORE</span>
+                            <strong id="totalScore">—</strong>
+                        </div>
+                    </div>
+
+                    <div class="explanation">
+                        <div id="explanation"></div>
+                        <p class="score-note">
+                            Optimization score is a weighted penalty based on
+                            cost, latency and reliability. Lower is better.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="detail-grid">
+                    <div class="detail-card">
+                        <div class="detail-card-heading">
+                            <div>
+                                <span class="section-kicker">CANDIDATE PATHS</span>
+                                <h3>Route comparison</h3>
+                            </div>
+                        </div>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Route</th>
+                                        <th>Type</th>
+                                        <th>Cost</th>
+                                        <th>Latency</th>
+                                        <th>Reliability</th>
+                                        <th>Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="candidateTable">
+                                    <tr><td colspan="6">No route data available.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="detail-card">
+                        <div class="detail-card-heading">
+                            <div>
+                                <span class="section-kicker">TRAFFIC PREDICTION</span>
+                                <h3>LSTM analysis</h3>
+                            </div>
+                        </div>
+                        <div id="trafficAnalysis" class="traffic-analysis">
+                            <p class="empty-state">Traffic analysis will appear here.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
         </section>
+    </main>
 
-    </div>
+    <footer>
+        <span>DataRoute AI</span>
+        <span>Traffic-aware multi-cloud route optimization</span>
+    </footer>
 
-    <script src="script.js"></script>
+</div>
 
+<script src="script.js"></script>
 </body>
 </html>
