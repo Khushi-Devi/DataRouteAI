@@ -50,3 +50,6 @@ models/best_model.keras
 models/route_scalers.joblib
 
 check_proxy_routes.py
+
+#test results json
+*.json
