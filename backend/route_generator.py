@@ -55,6 +55,7 @@ def get_region_info(region_id):
     return None
 
 
+
 def generate_routes(
     source_region,
     destination_region,
@@ -62,19 +63,7 @@ def generate_routes(
     anomaly_score=None,
 ):
     """
-    Generate candidate routes between source and destination.
-
-    V1:
-    - Always includes the direct route if available.
-    - Generates one-hop proxy routes.
-    - LSTM and Isolation Forest values are accepted but not
-      actively used yet.
-
-    Later:
-    - predicted_traffic will come from LSTM.
-    - anomaly_score will come from Isolation Forest.
-    - These values can influence how aggressively proxy
-      routes are generated.
+    Generate direct and one-hop alternative routes.
     """
 
     source_info = get_region_info(source_region)
@@ -90,14 +79,10 @@ def generate_routes(
 
     routes = []
 
-    # ---------------------------------------------------------
-    # 1. DIRECT ROUTE
-    # ---------------------------------------------------------
-
+    # 1. Add direct route if available
     if network_path_exists(source_region, destination_region):
-
         routes.append({
-            "route_id": f"ROUTE_001",
+            "route_id": "ROUTE_001",
             "type": "direct",
             "hops": [
                 source_region,
@@ -105,46 +90,42 @@ def generate_routes(
             ]
         })
 
-        # ---------------------------------------------------------
-        # 2. ONE-HOP PROXY ROUTES
-        # ---------------------------------------------------------
-        route_number = len(routes) + 1
+    # 2. Generate alternative one-hop proxy routes
+    route_number = len(routes) + 1
 
-        for region in REGIONS:
+    for region in REGIONS:
 
-            proxy_region = region["region_id"]
+        proxy_region = region["region_id"]
 
-            # Do not use source or destination as proxy.
-            if proxy_region in {
+        if proxy_region in {
+            source_region,
+            destination_region
+        }:
+            continue
+
+        first_hop_exists = network_path_exists(
+            source_region,
+            proxy_region
+        )
+
+        second_hop_exists = network_path_exists(
+            proxy_region,
+            destination_region
+        )
+
+        if not first_hop_exists or not second_hop_exists:
+            continue
+
+        routes.append({
+            "route_id": f"ROUTE_{route_number:03d}",
+            "type": "one_hop_proxy",
+            "hops": [
                 source_region,
-                destination_region
-            }:
-                continue
-
-            first_hop_exists = network_path_exists(
-                source_region,
-                proxy_region
-            )
-
-            second_hop_exists = network_path_exists(
                 proxy_region,
                 destination_region
-            )
+            ]
+        })
 
-            # Both hops must exist.
-            if not first_hop_exists or not second_hop_exists:
-                continue
-
-            routes.append({
-                "route_id": f"ROUTE_{route_number:03d}",
-                "type": "one_hop_proxy",
-                "hops": [
-                    source_region,
-                    proxy_region,
-                    destination_region
-                ]
-            })
-
-            route_number += 1
+        route_number += 1
 
     return routes
