@@ -108,7 +108,7 @@ def evaluate_route(route, volume_gb, prediction_cache=None):
             try:
                 # Lazy import avoids loading TensorFlow
                 # until a prediction is actually needed.
-                from traffic_predictor import predict_traffic
+                from backend.traffic_predictor import predict_traffic
 
                 prediction_cache[hop_id] = predict_traffic(
                     source_region,

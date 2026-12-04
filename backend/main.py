@@ -63,7 +63,7 @@ def predict_traffic_endpoint(request: TrafficPredictionRequest):
 
     try:
 
-        from traffic_predictor import predict_traffic
+        from backend.traffic_predictor import predict_traffic
 
         prediction = predict_traffic(
             request.source_region,
