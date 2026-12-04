@@ -45,10 +45,6 @@ data/traffic_history_prev.csv
 data/anomaly_events.csv
 datasets/
 
-#models 
-models/best_model.keras
-models/route_scalers.joblib
-
 check_proxy_routes.py
 
 #test results json
