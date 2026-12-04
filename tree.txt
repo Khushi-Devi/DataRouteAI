@@ -1,0 +1,72 @@
+Folder PATH listing for volume New Volume
+Volume serial number is 6225-DA73
+D:.
+|   .gitignore
+|   check_proxy_routes.py
+|   README.md
+|   requirements.txt
+|   tree.txt
+|   
++---backend
+|   |   config.py
+|   |   cost_engine.py
+|   |   database.py
+|   |   main.py
+|   |   route_cost.py
+|   |   route_evaluator.py
+|   |   route_generator.py
+|   |   route_optimizer.py
+|   |   traffic_predictor.py
+|   |   
+|   \---__pycache__
+|           cost_engine.cpython-313.pyc
+|           main.cpython-313.pyc
+|           route_cost.cpython-313.pyc
+|           route_evaluator.cpython-313.pyc
+|           route_generator.cpython-313.pyc
+|           route_optimizer.cpython-313.pyc
+|           traffic_predictor.cpython-313.pyc
+|           
++---data
+|       anomaly_events.csv
+|       network_metrics.csv
+|       pricing_rules.csv
+|       providers.csv
+|       regions.csv
+|       traffic_baseline.csv
+|       traffic_history.csv
+|       
++---docs
+|       data_generation_methodology.md
+|       traffic_simulation_methodology.md
+|       
++---frontend
+|       index.html
+|       script.js
+|       style.css
+|       
++---models
+|       best_model.keras
+|       model_config.json
+|       route_config.json
+|       route_scalers.joblib
+|       
++---notebooks
+|       lstm_traffic_prediction.ipynb
+|       
++---tests
+|   |   test_all_scenarios.py
+|   |   test_cost_focused.py
+|   |   test_latency_focused.py
+|   |   test_latency_reliability.py
+|   |   
+|   \---Results
+|           cost_focused_results.json
+|           cost_focused_summary.csv
+|           latency_focused_results.json
+|           latency_focused_summary.csv
+|           latency_reliability_results.json
+|           latency_reliability_summary.csv
+|           scenario_test_results.json
+|           scenario_test_summary.csv
+|                            
