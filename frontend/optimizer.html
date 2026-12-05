@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Route Optimizer — DataRoute AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+  /* Optimizer-specific layout */
+  .optimizer-grid {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: var(--sp-4);
+    align-items: start;
+  }
+  .config-panel { position: sticky; top: var(--sp-4); }
+  
+  .route-inputs {
+    display: grid;
+    grid-template-columns: 1fr 32px 1fr;
+    gap: var(--sp-2);
+    align-items: end;
+  }
+  .route-connector {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fg-2);
+    font-size: 14px;
+  }
+
+  .priority-row {
+    display: grid;
+    grid-template-columns: 32px 1fr 100px 52px;
+    align-items: center;
+    gap: var(--sp-3);
+    min-height: 52px;
+  }
+  .priority-icon {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--r-md);
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .priority-icon.cost   { background: var(--warning-muted); color: var(--warning); }
+  .priority-icon.latency{ background: var(--accent-muted); color: var(--accent); }
+  .priority-icon.reliability { background: var(--success-muted); color: var(--success); }
+  .priority-label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .priority-label strong { font-size: 12px; color: var(--fg-0); }
+  .priority-label span { font-size: 10px; color: var(--fg-2); }
+
+  /* Results area */
+  .results-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+  }
+  .results-wrap.hidden { display: none; }
+  
+  .empty-results {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: 400px;
+    text-align: center;
+    color: var(--fg-2);
+  }
+  .empty-results .empty-icon { margin-bottom: var(--sp-4); }
+
+  /* Map Integration */
+  .map-panel {
+    height: 400px;
+    padding: 0;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+  }
+
+  .route-visualizer {
+    padding: var(--sp-4);
+    background: var(--bg-3);
+    border: 1px solid var(--border-muted);
+    border-radius: var(--r-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-3);
+    flex-wrap: wrap;
+    overflow-x: auto;
+    margin-bottom: var(--sp-4);
+  }
+  .route-node {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--r-sm);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .route-node.aws   { background: rgba(229, 163, 74, 0.12); color: var(--aws); border: 1px solid rgba(229, 163, 74, 0.3); }
+  .route-node.gcp   { background: rgba(110, 139, 214, 0.12); color: var(--gcp); border: 1px solid rgba(110, 139, 214, 0.3); }
+  .route-node.azure { background: rgba(126, 155, 216, 0.12); color: var(--azure); border: 1px solid rgba(126, 155, 216, 0.3); }
+  .route-arrow { color: var(--fg-2); font-size: 18px; }
+
+  .result-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    padding-top: var(--sp-4);
+    border-top: 1px solid var(--border-muted);
+  }
+  .result-metric {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    padding: 0 var(--sp-4);
+    border-right: 1px solid var(--border-muted);
+  }
+  .result-metric:first-child { padding-left: 0; }
+  .result-metric:last-child { border-right: 0; }
+  .result-metric .label {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: var(--fg-2);
+  }
+  .result-metric strong {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--fg-0);
+  }
+
+  /* Hops / Congestion */
+  .hop-list { display: flex; flex-direction: column; gap: var(--sp-2); }
+  .hop-card {
+    padding: var(--sp-3) var(--sp-4);
+    border-radius: var(--r-md);
+    border: 1px solid var(--border-muted);
+    background: var(--bg-3);
+    font-size: 12px;
+  }
+  .hop-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--sp-3);
+    gap: var(--sp-2);
+  }
+  .hop-card-path {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--fg-0);
+    font-weight: 600;
+  }
+  .hop-card-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--sp-2) var(--sp-4);
+  }
+  .hop-metric {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-2);
+  }
+  .hop-metric span:first-child { color: var(--fg-2); }
+  .hop-metric span:last-child  { color: var(--fg-0); font-weight: 500; }
+
+  @media (max-width: 900px) {
+    .optimizer-grid { grid-template-columns: 1fr; }
+    .config-panel { position: static; }
+    .result-metrics { grid-template-columns: repeat(2, 1fr); row-gap: var(--sp-4); }
+    .result-metric:nth-child(2) { border-right: 0; }
+  }
+  @media (max-width: 620px) {
+    .route-inputs { grid-template-columns: 1fr; }
+    .route-connector { display: none; }
+    .priority-row { grid-template-columns: 28px 1fr 52px; }
+    .priority-row .slider { grid-column: 2 / -1; grid-row: 2; margin-top: 4px; }
+    .hop-card-metrics { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body class="app">
+
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.svg" alt="" class="brand-mark">
+        <span>DataRoute <span class="brand-accent">AI</span></span>
+      </a>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+        <span data-icon="menu" data-size="18"></span>
+      </button>
+      <button class="sidebar-close" id="sidebarClose">
+        <span data-icon="close" data-size="18"></span>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-section">Application</span>
+      <a href="dashboard.html" class="nav-link">
+        <span data-icon="dashboard"></span>
+        <span>Overview</span>
+      </a>
+      <a href="optimizer.html" class="nav-link active">
+        <span data-icon="route"></span>
+        <span>Route Optimizer</span>
+      </a>
+      <a href="traffic.html" class="nav-link">
+        <span data-icon="traffic"></span>
+        <span>Traffic Intelligence</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="sidebar-status">
+        <span class="status-dot" id="sidebarStatusDot"></span>
+        <div>
+          <strong id="sidebarStatusLabel">Connecting…</strong>
+          <small id="sidebarStatusDetail">Backend API</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="main-wrap">
+    <header class="mobile-topbar">
+      <button class="icon-btn" id="sidebarOpen">
+        <span data-icon="menu" data-size="20"></span>
+      </button>
+      <span class="mobile-title">DataRoute AI</span>
+    </header>
+
+    <main class="main-content">
+
+      <header class="page-head">
+        <div>
+          <span class="eyebrow">Configuration</span>
+          <h1>Route Optimizer</h1>
+          <p class="page-sub">Configure your priorities and find the optimal path across multi-cloud regions.</p>
+        </div>
+      </header>
+
+      <div class="optimizer-grid">
+        
+        <!-- LEFT: Config Panel -->
+        <aside class="panel config-panel">
+          <div class="field" style="margin-bottom: var(--sp-4);">
+            <label class="field-label">Traffic Path</label>
+            <div class="route-inputs">
+              <select class="select" id="sourceRegion">
+                <!-- Populated by optimizer.js -->
+              </select>
+              <div class="route-connector">→</div>
+              <select class="select" id="destRegion">
+                <!-- Populated by optimizer.js -->
+              </select>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom: var(--sp-6);">
+            <label class="field-label">Transfer Volume</label>
+            <div class="input-group">
+              <input type="number" id="volumeGB" value="500" min="1" step="1">
+              <span class="unit">GB</span>
+            </div>
+          </div>
+
+          <div style="border-top: 1px solid var(--border-muted); margin: var(--sp-5) 0;"></div>
+
+          <div class="field" style="margin-bottom: var(--sp-3);">
+            <label class="field-label">Optimization Priorities (0-100)</label>
+          </div>
+
+          <div class="priority-row">
+            <div class="priority-icon cost">$</div>
+            <div class="priority-label">
+              <strong>Cost</strong>
+              <span>Lower transfer cost</span>
+            </div>
+            <input class="slider" type="range" id="costSlider" min="0" max="100" value="33"
+                   oninput="document.getElementById('costNum').value=this.value; this.style.background='linear-gradient(to right, var(--accent) 0%, var(--accent) '+this.value+'%, var(--border) '+this.value+'%, var(--border) 100%)'">
+            <input class="priority-number" type="number" id="costNum" value="33" min="0" max="100"
+                   oninput="document.getElementById('costSlider').value=this.value; document.getElementById('costSlider').style.background='linear-gradient(to right, var(--accent) 0%, var(--accent) '+this.value+'%, var(--border) '+this.value+'%, var(--border) 100%)'">
+          </div>
+
+          <div class="priority-row">
+            <div class="priority-icon latency">↗</div>
+            <div class="priority-label">
+              <strong>Latency</strong>
+              <span>Faster delivery</span>
+            </div>
+            <input class="slider" type="range" id="latencySlider" min="0" max="100" value="34"
+                   oninput="document.getElementById('latencyNum').value=this.value; this.style.background='linear-gradient(to right, var(--accent) 0%, var(--accent) '+this.value+'%, var(--border) '+this.value+'%, var(--border) 100%)'">
+            <input class="priority-number" type="number" id="latencyNum" value="34" min="0" max="100"
+                   oninput="document.getElementById('latencySlider').value=this.value; document.getElementById('latencySlider').style.background='linear-gradient(to right, var(--accent) 0%, var(--accent) '+this.value+'%, var(--border) '+this.value+'%, var(--border) 100%)'">
+          </div>
+
+          <div class="priority-row">
+            <div class="priority-icon reliability">✓</div>
+            <div class="priority-label">
+              <strong>Reliability</strong>
+              <span>Dependable paths</span>
+            </div>
+            <input class="slider" type="range" id="reliabilitySlider" min="0" max="100" value="33"
+                   oninput="document.getElementById('reliabilityNum').value=this.value; this.style.background='linear-gradient(to right, var(--accent) 0%, var(--accent) '+this.value+'%, var(--border) '+this.value+'%, var(--border) 100%)'">
+            <input class="priority-number" type="number" id="reliabilityNum" value="33" min="0" max="100"
+                   oninput="document.getElementById('reliabilitySlider').value=this.value; document.getElementById('reliabilitySlider').style.background='linear-gradient(to right, var(--accent) 0%, var(--accent) '+this.value+'%, var(--border) '+this.value+'%, var(--border) 100%)'">
+          </div>
+
+          <button class="btn btn-primary" id="optimizeBtn" style="width: 100%; margin-top: var(--sp-6); height: 44px;">
+            <span>Optimize Route</span>
+            <span data-icon="arrow-right" data-size="16"></span>
+          </button>
+
+          <div id="statusMessage" style="margin-top: var(--sp-3); font-size: 12px; text-align: center; min-height: 18px;"></div>
+        </aside>
+
+        <!-- RIGHT: Results Panel -->
+        <section class="results-wrap">
+          
+          <div id="emptyResults" class="panel empty-results">
+            <div class="empty-icon">
+              <span data-icon="route" data-size="32"></span>
+            </div>
+            <h3>Ready to optimize</h3>
+            <p style="max-width: 300px; margin: var(--sp-2) auto 0;">Select your source, destination and priorities on the left, then click Optimize Route.</p>
+          </div>
+
+          <div id="resultsContent" class="hidden" style="display: flex; flex-direction: column; gap: var(--sp-4);">
+            
+            <!-- Winning Route Card -->
+            <div class="panel" style="border-top: 3px solid var(--accent);">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--sp-4);">
+                <div>
+                  <span class="pill pill-success">Recommended Route</span>
+                  <h2 id="bestRouteId" style="margin-top: var(--sp-2); font-size: 22px;">—</h2>
+                </div>
+                <span class="pill pill-info" id="bestRouteType">—</span>
+              </div>
+
+              <div class="route-visualizer" id="bestRouteViz">
+                <!-- Nodes injected by JS -->
+              </div>
+
+              <div class="result-metrics">
+                <div class="result-metric">
+                  <span class="label">Total Cost</span>
+                  <strong id="resCost">—</strong>
+                </div>
+                <div class="result-metric">
+                  <span class="label">Adj. Latency</span>
+                  <strong id="resLatency">—</strong>
+                </div>
+                <div class="result-metric">
+                  <span class="label">Reliability</span>
+                  <strong id="resReliability">—</strong>
+                </div>
+                <div class="result-metric">
+                  <span class="label">Score</span>
+                  <strong id="resScore">—</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- NEW: Interactive Map -->
+            <div class="panel map-panel" id="optimizerMapContainer">
+              <!-- Map injected here by JS -->
+            </div>
+
+            <!-- Explanation & Hops -->
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <span class="section-kicker">Reasoning</span>
+                  <h2>Why this route?</h2>
+                </div>
+              </div>
+              <div class="explainer" id="explanationText" style="margin-bottom: var(--sp-4);">
+                —
+              </div>
+              <div class="hop-list" id="hopList">
+                <!-- Hops injected by JS -->
+              </div>
+            </div>
+
+            <!-- Candidate Table -->
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <span class="section-kicker">Comparison</span>
+                  <h2>Candidate Routes</h2>
+                </div>
+              </div>
+              <div style="height: 200px; width: 100%; margin-bottom: var(--sp-4);">
+                <canvas id="scoreChart"></canvas>
+              </div>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Type</th>
+                      <th>Path</th>
+                      <th>Cost</th>
+                      <th>Latency</th>
+                      <th>Score</th>
+                    </tr>
+                  </thead>
+                  <tbody id="candidateTableBody">
+                    <!-- Rows injected by JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+</div>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<script src="assets/icons.js"></script>
+<script src="script.js"></script>
+<script src="assets/regions.js"></script>
+<script src="assets/cloudmap.js"></script>
+<script src="optimizer.js"></script>
+
+</body>
+</html>
