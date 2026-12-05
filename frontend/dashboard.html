@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overview — DataRoute AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+
+<style>
+  /* Dashboard-specific layout */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: var(--sp-4);
+    margin-top: var(--sp-4);
+  }
+  .map-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--r-md);
+    overflow: hidden;
+    background: var(--bg-3);
+    border: 1px solid var(--border-muted);
+    z-index: 1;
+  }
+  .map-caption {
+    font-size: 11.5px;
+    color: var(--fg-2);
+    margin-top: var(--sp-3);
+    line-height: 1.55;
+  }
+  .map-legend {
+    display: flex;
+    gap: var(--sp-4);
+    font-size: 11px;
+    color: var(--fg-1);
+  }
+  .map-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* System info list */
+  .sysinfo { display: flex; flex-direction: column; }
+  .sysinfo-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 4px;
+    border-bottom: 1px solid var(--border-muted);
+    gap: var(--sp-3);
+    font-size: 12.5px;
+  }
+  .sysinfo-row:last-child { border-bottom: 0; }
+  .sysinfo-row dt { color: var(--fg-1); }
+  .sysinfo-row dd {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    color: var(--fg-0);
+    text-align: right;
+  }
+  .sysinfo-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .sysinfo-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .sysinfo-status.is-live { background: var(--success-muted); color: var(--success); }
+  .sysinfo-status.is-error { background: var(--danger-muted); color: var(--danger); }
+  .sysinfo-status.is-checking { background: var(--warning-muted); color: var(--warning); }
+
+  /* Metric Cards */
+  .metric-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-5);
+  }
+  .metric-card {
+    display: flex;
+    gap: var(--sp-3);
+    padding: var(--sp-4);
+    background: var(--bg-1);
+    border: 1px solid var(--border-muted);
+    border-radius: var(--r-lg);
+    transition: border-color var(--dur);
+  }
+  .metric-card:hover { border-color: var(--border); }
+  .metric-card-icon {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--r-md);
+    flex-shrink: 0;
+  }
+  .metric-icon-blue   { background: var(--accent-muted);  color: var(--accent); }
+  .metric-icon-success{ background: var(--success-muted); color: var(--success); }
+  .metric-icon-warning{ background: var(--warning-muted); color: var(--warning); }
+  .metric-icon-danger { background: var(--danger-muted);  color: var(--danger); }
+  
+  .metric-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .metric-card-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: var(--fg-2);
+  }
+  .metric-card-value {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--fg-0);
+    line-height: 1.1;
+  }
+  .metric-card-value-sm { font-size: 14px; }
+  .metric-card-detail {
+    font-size: 11px;
+    color: var(--fg-2);
+  }
+
+  /* NEW: Cloud Environment sidebar panel */
+  .cloud-env-panel {
+    padding: var(--sp-3) var(--sp-4);
+    border-top: 1px solid var(--border-muted);
+    margin-top: var(--sp-2);
+  }
+  .cloud-env-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-2);
+    margin-bottom: var(--sp-3);
+    display: block;
+  }
+  .cloud-env-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    font-size: 11.5px;
+    color: var(--fg-1);
+  }
+  .cloud-env-row .count {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--fg-0);
+    font-size: 11px;
+  }
+  .cloud-env-divider {
+    height: 1px;
+    background: var(--border-muted);
+    margin: var(--sp-2) 0;
+  }
+  .cloud-env-total {
+    font-size: 10.5px;
+    color: var(--fg-2);
+    line-height: 1.5;
+  }
+  .cloud-env-total strong {
+    color: var(--fg-0);
+    font-family: var(--font-mono);
+  }
+
+  /* Hide cloud env panel when sidebar is collapsed */
+  .app-shell.sidebar-collapsed .cloud-env-panel { display: none; }
+</style>
+</head>
+<body class="app">
+
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.svg" alt="" class="brand-mark">
+        <span>DataRoute <span class="brand-accent">AI</span></span>
+      </a>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+        <span data-icon="menu" data-size="18"></span>
+      </button>
+      <button class="sidebar-close" id="sidebarClose">
+        <span data-icon="close" data-size="18"></span>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-section">Application</span>
+      <a href="dashboard.html" class="nav-link active">
+        <span data-icon="dashboard"></span>
+        <span>Overview</span>
+      </a>
+      <a href="optimizer.html" class="nav-link">
+        <span data-icon="route"></span>
+        <span>Route Optimizer</span>
+      </a>
+      <a href="traffic.html" class="nav-link">
+        <span data-icon="traffic"></span>
+        <span>Traffic Intelligence</span>
+      </a>
+    </nav>
+
+    <!-- NEW: Cloud Environment panel -->
+    <div class="cloud-env-panel">
+      <span class="cloud-env-title">Cloud Environment</span>
+      <div class="cloud-env-row">
+        <span class="dot dot-aws"></span>
+        <span>AWS</span>
+        <span class="count">3</span>
+      </div>
+      <div class="cloud-env-row">
+        <span class="dot dot-gcp"></span>
+        <span>GCP</span>
+        <span class="count">3</span>
+      </div>
+      <div class="cloud-env-row">
+        <span class="dot dot-azure"></span>
+        <span>Azure</span>
+        <span class="count">3</span>
+      </div>
+      <div class="cloud-env-divider"></div>
+      <div class="cloud-env-total">
+        <strong>9</strong> regions · <strong>3</strong> providers<br>
+        <strong>72</strong> directed pairs · <strong>8</strong> candidates
+      </div>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="sidebar-status">
+        <span class="status-dot" id="sidebarStatusDot"></span>
+        <div>
+          <strong id="sidebarStatusLabel">Connecting…</strong>
+          <small id="sidebarStatusDetail">Backend API</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="main-wrap">
+    <header class="mobile-topbar">
+      <button class="icon-btn" id="sidebarOpen">
+        <span data-icon="menu" data-size="20"></span>
+      </button>
+      <span class="mobile-title">DataRoute AI</span>
+    </header>
+
+    <main class="main-content">
+
+      <header class="page-head">
+        <div>
+          <span class="eyebrow">Overview</span>
+          <h1>Network Intelligence Overview</h1>
+          <p class="page-sub">Monitor your multi-cloud routing environment and optimization activity.</p>
+        </div>
+        <div class="page-head-actions">
+          <a href="optimizer.html" class="btn btn-primary">
+            Run Optimization
+            <span data-icon="arrow-right" data-size="15"></span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Metric row — updated second card to show 72 directed paths -->
+      <section class="metric-row">
+        <article class="metric-card">
+          <div class="metric-card-icon metric-icon-blue">
+            <span data-icon="globe" data-size="20"></span>
+          </div>
+          <div class="metric-card-body">
+            <span class="metric-card-label">Cloud Regions</span>
+            <strong class="metric-card-value" id="metricRegions">9</strong>
+            <span class="metric-card-detail">Across 3 providers</span>
+          </div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-card-icon metric-icon-success">
+            <span data-icon="network" data-size="20"></span>
+          </div>
+          <div class="metric-card-body">
+            <span class="metric-card-label">Directed Paths</span>
+            <strong class="metric-card-value" id="metricEdges">72</strong>
+            <span class="metric-card-detail">36 unique region pairs</span>
+          </div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-card-icon metric-icon-warning">
+            <span data-icon="route" data-size="20"></span>
+          </div>
+          <div class="metric-card-body">
+            <span class="metric-card-label">Candidates</span>
+            <strong class="metric-card-value" id="metricCandidates">—</strong>
+            <span class="metric-card-detail">Last optimization</span>
+          </div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-card-icon metric-icon-danger">
+            <span data-icon="clock" data-size="20"></span>
+          </div>
+          <div class="metric-card-body">
+            <span class="metric-card-label">Last Run</span>
+            <strong class="metric-card-value metric-card-value-sm" id="metricLastOpt">—</strong>
+            <span class="metric-card-detail" id="metricLastOptDetail">No runs yet</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Cloud Network Map -->
+      <section class="panel">
+        <header class="panel-head">
+          <div>
+            <span class="section-kicker">Multi-Cloud Topology</span>
+            <h2>Cloud Network Overview</h2>
+          </div>
+          <div class="map-legend">
+            <span><span class="dot dot-aws"></span> AWS</span>
+            <span><span class="dot dot-gcp"></span> GCP</span>
+            <span><span class="dot dot-azure"></span> Azure</span>
+          </div>
+        </header>
+        <div class="map-wrap" id="cloudMap"></div>
+        <p class="map-caption">Configured regions across AWS, GCP and Azure. Connections represent candidate inter-region paths.</p>
+      </section>
+
+      <!-- Two-column summary + system info -->
+      <div class="dashboard-grid">
+        
+        <section class="panel">
+          <header class="panel-head">
+            <div>
+              <span class="section-kicker">Latest Recommendation</span>
+              <h2>Optimization Summary</h2>
+            </div>
+            <a href="optimizer.html" class="panel-link">Run new →</a>
+          </header>
+          <div id="summaryWrap">
+            <div class="empty" id="summaryEmpty">
+              <div class="empty-icon">
+                <span data-icon="info" data-size="22"></span>
+              </div>
+              <strong>No optimization yet</strong>
+              <p>Configure source, destination and priorities to generate your first recommendation.</p>
+              <a href="optimizer.html" class="btn btn-ghost btn-sm">Open Route Optimizer</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <header class="panel-head">
+            <div>
+              <span class="section-kicker">Runtime</span>
+              <h2>System Information</h2>
+            </div>
+          </header>
+          <dl class="sysinfo">
+            <div class="sysinfo-row">
+              <dt>Backend API</dt>
+              <dd><span class="sysinfo-status is-checking" id="sysApi">Checking…</span></dd>
+            </div>
+            <div class="sysinfo-row">
+              <dt>LSTM Traffic Model</dt>
+              <dd><span class="sysinfo-status is-checking" id="sysModel">Checking…</span></dd>
+            </div>
+            <div class="sysinfo-row">
+              <dt>Last Optimization</dt>
+              <dd id="sysLastOpt">—</dd>
+            </div>
+            <div class="sysinfo-row">
+              <dt>Data Timestamp</dt>
+              <dd id="sysDataTime">—</dd>
+            </div>
+          </dl>
+        </section>
+
+      </div>
+
+    </main>
+  </div>
+
+</div>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<script src="assets/icons.js"></script>
+<script src="script.js"></script>
+<script src="assets/regions.js"></script>
+<script src="assets/cloudmap.js"></script>
+<script src="dashboard.js"></script>
+
+</body>
+</html>
