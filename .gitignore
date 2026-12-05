@@ -47,5 +47,5 @@ datasets/
 check_proxy_routes.py
 
 #test results json
-*.json
+tests/**/*.json
 
