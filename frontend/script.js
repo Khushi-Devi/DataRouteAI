@@ -1,7 +1,7 @@
 
-const API_URL = "https://datarouteai.onrender.com/";
+//const API_URL = "https://datarouteai.onrender.com/";
 //const API_URL = "http://127.0.0.1:8000";
-
+/*
 const $ = (id) => document.getElementById(id);
 
 const priorityControls = [
@@ -407,3 +407,237 @@ function displayTrafficAnalysis(best) {
         `;
     }).join("");
 }
+
+*/
+
+
+/* ============================================================
+   DATAROUTE AI — Shared frontend runtime (v3 — Fixed)
+   ============================================================ */
+
+(function (window, document) {
+  'use strict';
+
+  /* ============================================================
+     § 1 — API BASE URL
+     ============================================================ */
+  const DEPLOYED_API = 'https://dataroute-ai-api.onrender.com';
+  const LOCAL_API    = 'http://127.0.0.1:8000';
+
+  function detectApiBase() {
+    const host = window.location.hostname;
+    const isLocal = host === 'localhost' || host === '127.0.0.1' || host === '' || host === '0.0.0.0' || host.startsWith('192.168.') || host.endsWith('.local');
+    return isLocal ? LOCAL_API : DEPLOYED_API;
+  }
+
+  const API_BASE = detectApiBase();
+
+  /* ============================================================
+     § 2 — API CLIENT
+     ============================================================ */
+  const API_TIMEOUT_MS = 90000;
+
+  class ApiError extends Error {
+    constructor(message, opts) {
+      super(message);
+      this.name = 'ApiError';
+      this.status = (opts && opts.status) || 0;
+      this.detail = (opts && opts.detail) || null;
+    }
+  }
+
+  async function request(method, path, body) {
+    const url = API_BASE + path;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+
+    const options = {
+      method: method,
+      headers: { 'Accept': 'application/json' },
+      signal: controller.signal,
+    };
+
+    if (body !== undefined && body !== null) {
+      options.headers['Content-Type'] = 'application/json';
+      options.body = JSON.stringify(body);
+    }
+
+    let response;
+    try {
+      response = await fetch(url, options);
+    } catch (err) {
+      clearTimeout(timer);
+      if (err.name === 'AbortError') {
+        throw new ApiError('The request took too long. The server may be waking up — try again in 30 seconds.', { status: 0 });
+      }
+      throw new ApiError('Could not reach the API. Check your connection or that the backend is running.', { status: 0 });
+    }
+    clearTimeout(timer);
+
+    let data = null;
+    const text = await response.text();
+    if (text) {
+      try { data = JSON.parse(text); } catch (_) { data = { detail: text }; }
+    }
+
+    if (!response.ok) {
+      const detail = data && data.detail ? data.detail : (data && data.message) || `Request failed (${response.status})`;
+      const message = typeof detail === 'string' ? detail : 'The backend could not process this request.';
+      throw new ApiError(message, { status: response.status, detail: detail });
+    }
+
+    return data;
+  }
+
+  const api = {
+    base: API_BASE,
+    get: (path) => request('GET', path, undefined),
+    post: (path, body) => request('POST', path, body),
+  };
+
+  /* ============================================================
+     § 3 — SESSION STORAGE
+     ============================================================ */
+  const store = {
+    get(key, fallback) {
+      try {
+        const raw = window.sessionStorage.getItem(key);
+        if (raw == null) return fallback === undefined ? null : fallback;
+        return JSON.parse(raw);
+      } catch (_) { return fallback === undefined ? null : fallback; }
+    },
+    set(key, value) {
+      try { window.sessionStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; }
+    },
+    remove(key) { try { window.sessionStorage.removeItem(key); } catch (_) {} },
+  };
+
+  /* ============================================================
+     § 4 — FORMATTING HELPERS
+     ============================================================ */
+  const fmt = {
+    number(value, decimals) { const n = Number(value); if (!Number.isFinite(n)) return '—'; return n.toLocaleString('en-IN', { minimumFractionDigits: decimals == null ? 2 : decimals, maximumFractionDigits: decimals == null ? 2 : decimals }); },
+    percent(value, decimals) { const n = Number(value); if (!Number.isFinite(n)) return '—'; return (n * 100).toFixed(decimals == null ? 2 : decimals) + '%'; },
+    ms(value, decimals) { const n = Number(value); if (!Number.isFinite(n)) return '—'; return n.toFixed(decimals == null ? 1 : decimals) + ' ms'; },
+    currency(value, currency) { const n = Number(value); if (!Number.isFinite(n)) return '—'; return (currency || '$') + n.toFixed(2); },
+    score(value, decimals) { const n = Number(value); if (!Number.isFinite(n)) return '—'; return n.toFixed(decimals == null ? 3 : decimals); },
+    regionLabel(regionId) { return String(regionId || '').replace(/_/g, ' '); },
+    providerOf(regionId) { const p = String(regionId || '').split('_')[0].toLowerCase(); return ['aws', 'gcp', 'azure'].includes(p) ? p : 'unknown'; },
+    datetime(isoString) { if (!isoString) return '—'; try { const d = new Date(isoString); if (isNaN(d.getTime())) return isoString; return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (_) { return isoString; } },
+  };
+
+  /* ============================================================
+     § 5 — DOM HELPERS
+     ============================================================ */
+  const $ = (selector, root) => (root || document).querySelector(selector);
+  const $$ = (selector, root) => Array.from((root || document).querySelectorAll(selector));
+  function escapeHtml(str) { return String(str == null ? '' : str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c])); }
+
+  /* ============================================================
+     § 6 — GLOBAL API STATUS CHECK
+     ============================================================ */
+  async function checkGlobalApiStatus() {
+    const dot = document.getElementById('sidebarStatusDot');
+    const label = document.getElementById('sidebarStatusLabel');
+    const detail = document.getElementById('sidebarStatusDetail');
+
+    if (!dot || !label) return; // Exit if sidebar isn't on this page
+
+    try {
+      await api.get('/');
+      dot.className = 'status-dot is-live';
+      label.textContent = 'System Online';
+      if (detail) detail.textContent = 'Backend API';
+    } catch (err) {
+      dot.className = 'status-dot is-error';
+      label.textContent = 'Offline';
+      if (detail) detail.textContent = 'API unreachable';
+    }
+  }
+
+  /* ============================================================
+     § 7 — SIDEBAR NAVIGATION
+     ============================================================ */
+  function initNavigation() {
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    const openBtn = document.getElementById('sidebarOpen');
+    const closeBtn = document.getElementById('sidebarClose');
+
+    if (sidebar) {
+      // --- Mobile Drawer Logic ---
+      const openSidebar = () => { sidebar.classList.add('is-open'); if (backdrop) backdrop.classList.add('is-open'); document.body.style.overflow = 'hidden'; };
+      const closeSidebar = () => { sidebar.classList.remove('is-open'); if (backdrop) backdrop.classList.remove('is-open'); document.body.style.overflow = ''; };
+
+      if (openBtn) openBtn.addEventListener('click', openSidebar);
+      if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+      if (backdrop) backdrop.addEventListener('click', closeSidebar);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSidebar(); });
+      $$('.nav-link', sidebar).forEach(link => link.addEventListener('click', () => { if (window.innerWidth <= 900) closeSidebar(); }));
+
+      // --- Auto-highlight Active Link ---
+      const currentPath = window.location.pathname.split('/').pop() || 'dashboard.html';
+      $$('.nav-link', sidebar).forEach(link => {
+        const href = link.getAttribute('href');
+        if (href === currentPath) link.classList.add('active');
+        else link.classList.remove('active');
+      });
+
+      // --- COLLAPSIBLE SIDEBAR LOGIC ---
+      const sidebarToggle = document.getElementById('sidebarToggle');
+      const appShell = document.querySelector('.app-shell');
+      
+      if (sidebarToggle && appShell) {
+        // Restore state from previous visit
+        const wasCollapsed = store.get('sidebarCollapsed', false);
+        if (wasCollapsed) {
+          appShell.classList.add('sidebar-collapsed');
+        }
+
+        sidebarToggle.addEventListener('click', () => {
+          const isCollapsed = appShell.classList.toggle('sidebar-collapsed');
+          store.set('sidebarCollapsed', isCollapsed);
+          // Re-hydrate icons so the icon stays correct
+          if (typeof window.hydrateIcons === 'function') {
+            window.hydrateIcons();
+          }
+        });
+      }
+      // ---------------------------------
+    }
+  }
+
+  /* ============================================================
+     § 8 — GLOBAL BOOT
+     ============================================================ */
+  function boot() {
+    // 1. Safe icon hydration
+    if (typeof window.hydrateIcons === 'function') {
+      try { window.hydrateIcons(); } catch (e) { console.warn('Icon hydration failed:', e); }
+    }
+    
+    // 2. Navigation
+    initNavigation();
+    
+    // 3. Status check
+    checkGlobalApiStatus();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  /* ============================================================
+     EXPORTS
+     ============================================================ */
+  window.api = api;
+  window.store = store;
+  window.fmt = fmt;
+  window.$ = $;
+  window.$$ = $$;
+  window.escapeHtml = escapeHtml;
+  window.API_BASE = API_BASE;
+
+})(window, document);
