@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Traffic Intelligence — DataRoute AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+
+<style>
+  /* Traffic-specific layout */
+  .traffic-grid {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: var(--sp-4);
+    align-items: start;
+  }
+  .traffic-config { position: sticky; top: var(--sp-4); }
+
+  .prediction-hero {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-4);
+  }
+  .prediction-card {
+    padding: var(--sp-4);
+    background: var(--bg-3);
+    border: 1px solid var(--border-muted);
+    border-radius: var(--r-md);
+  }
+  .prediction-card .label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: var(--fg-2);
+    margin-bottom: var(--sp-2);
+    display: block;
+  }
+  .prediction-card strong {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--fg-0);
+  }
+  .prediction-card small {
+    display: block;
+    font-size: 10.5px;
+    color: var(--fg-2);
+    margin-top: 3px;
+  }
+
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    padding: var(--sp-3);
+    background: var(--bg-3);
+    border: 1px solid var(--border-muted);
+    border-radius: var(--r-md);
+  }
+  .chart-wrap canvas { max-width: 100%; }
+
+  .explainer {
+    padding: var(--sp-4);
+    border-radius: var(--r-md);
+    background: var(--bg-3);
+    border: 1px solid var(--border-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--fg-1);
+  }
+  .explainer strong { color: var(--fg-0); }
+
+  @media (max-width: 900px) {
+    .traffic-grid { grid-template-columns: 1fr; }
+    .traffic-config { position: static; }
+    .prediction-hero { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body class="app">
+
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.svg" alt="" class="brand-mark">
+        <span>DataRoute <span class="brand-accent">AI</span></span>
+      </a>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+        <span data-icon="menu" data-size="18"></span>
+      </button>
+      <button class="sidebar-close" id="sidebarClose">
+        <span data-icon="close" data-size="18"></span>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-section">Application</span>
+      <a href="dashboard.html" class="nav-link">
+        <span data-icon="dashboard"></span>
+        <span>Overview</span>
+      </a>
+      <a href="optimizer.html" class="nav-link">
+        <span data-icon="route"></span>
+        <span>Route Optimizer</span>
+      </a>
+      <a href="traffic.html" class="nav-link active">
+        <span data-icon="traffic"></span>
+        <span>Traffic Intelligence</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="sidebar-status">
+        <span class="status-dot" id="sidebarStatusDot"></span>
+        <div>
+          <strong id="sidebarStatusLabel">Connecting…</strong>
+          <small id="sidebarStatusDetail">Backend API</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="main-wrap">
+    <header class="mobile-topbar">
+      <button class="icon-btn" id="sidebarOpen">
+        <span data-icon="menu" data-size="20"></span>
+      </button>
+      <span class="mobile-title">DataRoute AI</span>
+    </header>
+
+    <main class="main-content">
+
+      <header class="page-head">
+        <div>
+          <span class="eyebrow">Prediction</span>
+          <h1>Traffic Intelligence</h1>
+          <p class="page-sub">Analyze next-hour traffic predictions using the LSTM model.</p>
+        </div>
+      </header>
+
+      <div class="traffic-grid">
+        
+        <!-- LEFT: Config Panel -->
+        <aside class="panel traffic-config">
+          <div class="field" style="margin-bottom: var(--sp-4);">
+            <label class="field-label">Select Hop</label>
+            <div class="route-inputs">
+              <select class="select" id="sourceRegion" style="margin-bottom: var(--sp-2);">
+                <!-- Populated by traffic.js -->
+              </select>
+              <div style="text-align: center; color: var(--fg-2); margin-bottom: var(--sp-2);">↓</div>
+              <select class="select" id="destRegion">
+                <!-- Populated by traffic.js -->
+              </select>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="predictBtn" style="width: 100%; height: 44px;">
+            <span>Predict Traffic</span>
+            <span data-icon="traffic" data-size="16"></span>
+          </button>
+
+          <div id="statusMessage" style="margin-top: var(--sp-3); font-size: 12px; text-align: center; min-height: 18px;"></div>
+
+          <div style="margin-top: var(--sp-6); padding-top: var(--sp-4); border-top: 1px solid var(--border-muted);">
+            <p style="font-size: 11px; color: var(--fg-2); line-height: 1.5;">
+              The LSTM model analyzes 24 hours of historical data to forecast traffic for the next hour. Predictions are used to adjust latency in the route optimizer.
+            </p>
+          </div>
+        </aside>
+
+        <!-- RIGHT: Results Panel -->
+        <section class="results-wrap">
+          
+          <div id="emptyResults" class="panel empty-results">
+            <div class="empty-icon">
+              <span data-icon="traffic" data-size="32"></span>
+            </div>
+            <h3>No prediction yet</h3>
+            <p style="max-width: 300px; margin: var(--sp-2) auto 0;">Select a source and destination on the left, then click Predict Traffic.</p>
+          </div>
+
+          <div id="resultsContent" class="hidden" style="display: flex; flex-direction: column; gap: var(--sp-4);">
+            
+            <!-- Prediction Summary -->
+            <div class="panel">
+              <header class="panel-head">
+                <div>
+                  <span class="section-kicker">LSTM Forecast</span>
+                  <h2 id="routeLabel">—</h2>
+                </div>
+              </header>
+
+              <div class="prediction-hero">
+                <div class="prediction-card">
+                  <span class="label">Predicted Traffic</span>
+                  <strong id="predictedVal">—</strong>
+                  <small>GB / hour</small>
+                </div>
+                <div class="prediction-card">
+                  <span class="label">Historical Baseline</span>
+                  <strong id="baselineVal">—</strong>
+                  <small>GB / hour</small>
+                </div>
+                <div class="prediction-card">
+                  <span class="label">Traffic Pressure</span>
+                  <strong id="pressureVal">—</strong>
+                  <small id="pressureLabel">Ratio vs baseline</small>
+                </div>
+              </div>
+
+              <div class="chart-wrap">
+                <canvas id="trafficChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Explainer -->
+            <div class="panel">
+              <header class="panel-head">
+                <div>
+                  <span class="section-kicker">Model Behavior</span>
+                  <h2>How this affects routing</h2>
+                </div>
+              </header>
+              <div class="explainer">
+                If the predicted traffic is <strong>higher</strong> than the historical baseline (Pressure > 1.0), the optimizer applies a latency penalty to this hop. If the predicted traffic is <strong>lower</strong>, no penalty is applied. The LSTM model does not affect cost or reliability.
+              </div>
+            </div>
+
+          </div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+</div>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<script src="assets/icons.js"></script>
+<script src="script.js"></script>
+<script src="assets/regions.js"></script>
+<script src="traffic.js"></script>
+
+</body>
+</html>
