@@ -1,4 +1,4 @@
-
+<!--
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -264,5 +264,355 @@
 </div>
 
 <script src="script.js"></script>
+</body>
+</html>
+
+
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataRoute AI — Intelligent Multi-Cloud Routing</title>
+<meta name="description" content="AI-powered network optimization that predicts traffic and identifies efficient multi-cloud data transfer routes by balancing cost, latency and reliability.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+
+<style>
+  /* Landing-specific layout */
+  .landing-nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: 68px;
+    background: rgba(18, 24, 40, 0.85);
+    border-bottom: 1px solid var(--border-muted);
+    backdrop-filter: blur(12px);
+  }
+  .landing-nav .container {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .landing-nav-links {
+    display: flex;
+    gap: var(--sp-6);
+    font-size: 13px;
+    color: var(--fg-1);
+  }
+  .landing-nav-links a { transition: color var(--dur); }
+  .landing-nav-links a:hover { color: var(--fg-0); }
+
+  .hero {
+    padding: var(--sp-16) 0 var(--sp-12);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: var(--sp-10);
+    align-items: center;
+  }
+  .hero h1 {
+    font-size: clamp(36px, 5vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin: var(--sp-3) 0 var(--sp-5);
+  }
+  .hero h1 .accent { color: var(--accent); }
+  .hero-lede {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--fg-1);
+    max-width: 520px;
+    margin-bottom: var(--sp-8);
+  }
+  .hero-actions {
+    display: flex;
+    gap: var(--sp-3);
+    flex-wrap: wrap;
+    margin-bottom: var(--sp-8);
+  }
+  .hero-stats {
+    display: flex;
+    gap: var(--sp-8);
+    padding-top: var(--sp-5);
+    border-top: 1px solid var(--border-muted);
+    flex-wrap: wrap;
+  }
+  .hero-stats li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .hero-stats strong {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--fg-0);
+  }
+  .hero-stats span {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--fg-2);
+  }
+
+  /* Decorative animated network for hero */
+  .hero-visual {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .hero-svg { width: 100%; max-width: 480px; height: auto; }
+
+  .landing-section {
+    padding: var(--sp-16) 0;
+    border-top: 1px solid var(--border-muted);
+  }
+  .section-head {
+    max-width: 640px;
+    margin-bottom: var(--sp-10);
+  }
+  .section-head.center { margin: 0 auto var(--sp-10); text-align: center; }
+  .section-head h2 {
+    font-size: clamp(26px, 3vw, 36px);
+    margin: var(--sp-3) 0 var(--sp-4);
+  }
+  .section-lede {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--fg-1);
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--sp-4);
+  }
+  .card-feature {
+    padding: var(--sp-6);
+    background: var(--bg-1);
+    border: 1px solid var(--border-muted);
+    border-radius: var(--r-lg);
+  }
+  .card-feature h3 {
+    font-size: 16px;
+    margin-bottom: var(--sp-2);
+  }
+  .card-feature p {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--fg-1);
+  }
+
+  .landing-footer {
+    padding: var(--sp-6) 0;
+    border-top: 1px solid var(--border-muted);
+  }
+  .landing-footer .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    flex-wrap: wrap;
+  }
+  .landing-footer p { font-size: 12px; color: var(--fg-2); }
+
+  @media (max-width: 900px) {
+    .landing-nav-links { display: none; }
+    .hero-grid { grid-template-columns: 1fr; gap: var(--sp-6); }
+    .hero-visual { max-width: 400px; margin: 0 auto; }
+    .grid-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="landing-nav">
+  <div class="container">
+    <a href="index.html" class="brand">
+      <img src="assets/logo.svg" alt="" class="brand-mark">
+      <span>DataRoute <span class="brand-accent">AI</span></span>
+    </a>
+    <nav class="landing-nav-links">
+      <a href="#problem">Problem</a>
+      <a href="#solution">Solution</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#tech">Technology</a>
+    </nav>
+    <div style="display: flex; gap: var(--sp-3);">
+      <a href="dashboard.html" class="btn btn-primary btn-sm">
+        Open Dashboard
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 6px;"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- Hero -->
+  <section class="hero container">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">INTELLIGENT NETWORK ROUTING</span>
+        <h1>Find your <span class="accent">best route.</span></h1>
+        <p class="hero-lede">
+          DataRoute AI evaluates multi-cloud network paths using predicted traffic, latency, cost, and reliability. It finds the optimal path across AWS, GCP, and Azure in milliseconds.
+        </p>
+        <div class="hero-actions">
+          <a href="dashboard.html" class="btn btn-primary btn-lg">
+            Explore Platform
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 8px;"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <a href="#solution" class="btn btn-secondary btn-lg">How it works</a>
+        </div>
+        <ul class="hero-stats">
+          <li><strong>9</strong><span>Cloud Regions</span></li>
+          <li><strong>3</strong><span>Providers</span></li>
+          <li><strong>LSTM</strong><span>Traffic AI</span></li>
+          <li><strong>0.001s</strong><span>Optimization</span></li>
+        </ul>
+      </div>
+      
+      <!-- Animated Network Illustration -->
+      <div class="hero-visual">
+        <svg viewBox="0 0 500 400" class="hero-svg">
+          <defs>
+            <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#6E8BD6" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="#6E8BD6" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- Faint background edges -->
+          <g stroke="rgba(110, 139, 214, 0.2)" stroke-width="1.5" fill="none">
+            <path d="M 100 100 Q 200 50 350 120" />
+            <path d="M 100 100 Q 250 250 400 300" />
+            <path d="M 350 120 Q 400 200 400 300" />
+            <path d="M 150 280 Q 250 300 400 300" />
+          </g>
+          <!-- Glowing nodes -->
+          <g>
+            <circle cx="100" cy="100" r="40" fill="url(#glow)"/>
+            <circle cx="350" cy="120" r="40" fill="url(#glow)"/>
+            <circle cx="400" cy="300" r="40" fill="url(#glow)"/>
+            <circle cx="150" cy="280" r="40" fill="url(#glow)"/>
+            
+            <circle cx="100" cy="100" r="6" fill="#E5A34A" />
+            <circle cx="350" cy="120" r="6" fill="#6E8BD6" />
+            <circle cx="400" cy="300" r="6" fill="#7E9BD8" />
+            <circle cx="150" cy="280" r="6" fill="#E5A34A" />
+            
+            <!-- Animated pulse -->
+            <circle cx="100" cy="100" r="6" fill="none" stroke="#E5A34A" stroke-width="2">
+              <animate attributeName="r" values="6; 20; 6" dur="3s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="1; 0; 1" dur="3s" repeatCount="indefinite" />
+            </circle>
+            <circle cx="400" cy="300" r="6" fill="none" stroke="#7E9BD8" stroke-width="2">
+              <animate attributeName="r" values="6; 20; 6" dur="3.5s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="1; 0; 1" dur="3.5s" repeatCount="indefinite" />
+            </circle>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problem Section -->
+  <section id="problem" class="landing-section container">
+    <div class="section-head center">
+      <span class="eyebrow">THE PROBLEM</span>
+      <h2>Multi-cloud is a routing gamble.</h2>
+      <p class="section-lede">
+        Data traveling between cloud providers is expensive and unpredictable. A direct path might be slow due to congestion, while a cheaper alternative might drop packets under load. Without intelligent routing, you are flying blind.
+      </p>
+    </div>
+    <div class="grid-3">
+      <div class="card-feature">
+        <span class="pill pill-warning">Cost</span>
+        <h3>Hidden Egress Fees</h3>
+        <p style="margin-top: 12px;">Cross-provider transfers are billed by tier. Choosing the wrong path can inflate your monthly bill instantly.</p>
+      </div>
+      <div class="card-feature">
+        <span class="pill pill-info">Latency</span>
+        <h3>Congestion Spikes</h3>
+        <p style="margin-top: 12px;">Real-world internet traffic changes hourly. Static routing tables can't adapt to sudden spikes in network pressure.</p>
+      </div>
+      <div class="card-feature">
+        <span class="pill pill-success">Reliability</span>
+        <h3>Reliability Drops</h3>
+        <p style="margin-top: 12px;">Packet loss compounds across every hop. A single faulty link can degrade the entire data transfer.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Solution Section -->
+  <section id="solution" class="landing-section container">
+    <div class="hero-grid">
+      <div class="section-head" style="margin-bottom: 0;">
+        <span class="eyebrow">THE SOLUTION</span>
+        <h2>Evaluate everything.<br>Choose the best.</h2>
+        <p class="section-lede" style="margin-top: 16px; margin-bottom: 24px;">
+          DataRoute AI uses an LSTM neural network to predict traffic for the next hour. It then evaluates direct routes and one-hop proxy routes, applies congestion penalties to latency, and ranks every option based on your specific priorities.
+        </p>
+        <a href="dashboard.html" class="btn btn-primary">Try it out</a>
+      </div>
+      <div class="card-feature" style="padding: var(--sp-6); background: var(--bg-3);">
+        <h3 style="font-size: 14px; margin-bottom: 16px;">Example Output</h3>
+        <div style="display: flex; flex-direction: column; gap: 12px; font-size: 13px; color: var(--fg-1);">
+          <div style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border);"><span>Route</span><strong style="color: var(--fg-0);">AWS_MUM → AWS_HYD</strong></div>
+          <div style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border);"><span>Total Cost</span><strong style="color: var(--success);">$10.00</strong></div>
+          <div style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border);"><span>Adj. Latency</span><strong style="color: var(--accent);">43 ms</strong></div>
+          <div style="display: flex; justify-content: space-between;"><span>Optimization Score</span><strong style="color: var(--fg-0);">0.168</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Technology Section -->
+  <section id="tech" class="landing-section container" style="border-bottom: 1px solid var(--border-muted);">
+    <div class="section-head center">
+      <span class="eyebrow">TECHNOLOGY</span>
+      <h2>Built on an inspectable stack.</h2>
+    </div>
+    <div class="grid-3" style="grid-template-columns: repeat(4, 1fr);">
+      <div class="card-feature" style="padding: 16px; text-align: center;"><strong style="font-family: var(--font-mono); color: var(--fg-0);">FastAPI</strong><br><span style="font-size: 11px; color: var(--fg-2);">Backend API</span></div>
+      <div class="card-feature" style="padding: 16px; text-align: center;"><strong style="font-family: var(--font-mono); color: var(--fg-0);">TensorFlow</strong><br><span style="font-size: 11px; color: var(--fg-2);">LSTM Model</span></div>
+      <div class="card-feature" style="padding: 16px; text-align: center;"><strong style="font-family: var(--font-mono); color: var(--fg-0);">Chart.js</strong><br><span style="font-size: 11px; color: var(--fg-2);">Visualization</span></div>
+      <div class="card-feature" style="padding: 16px; text-align: center;"><strong style="font-family: var(--font-mono); color: var(--fg-0);">Leaflet</strong><br><span style="font-size: 11px; color: var(--fg-2);">Network Maps</span></div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="landing-section container" style="border-top: 0; padding-top: var(--sp-10); padding-bottom: var(--sp-10);">
+    <div style="text-align: center; padding: var(--sp-10) var(--sp-6); background: var(--bg-1); border: 1px solid var(--border-muted); border-radius: var(--r-lg);">
+      <h2 style="font-size: 28px; margin-bottom: 12px;">Ready to find your best route?</h2>
+      <p style="color: var(--fg-1); margin-bottom: 24px; max-width: 460px; margin-left: auto; margin-right: auto;">Open the dashboard to configure your source, destination, and priorities.</p>
+      <a href="dashboard.html" class="btn btn-primary btn-lg">Open the Dashboard</a>
+    </div>
+  </section>
+
+</main>
+
+<!-- Footer -->
+<footer class="landing-footer">
+  <div class="container">
+    <div class="brand">
+      <img src="assets/logo.svg" alt="" class="brand-mark" style="width: 24px; height: 24px;">
+      <span>DataRoute <span class="brand-accent">AI</span></span>
+    </div>
+    <p>Traffic-aware multi-cloud route optimization.</p>
+  </div>
+</footer>
+
 </body>
 </html>
