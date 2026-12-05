@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <!-- Base tile -->
+  <rect width="40" height="40" rx="10" fill="#242A3A"/>
+  <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" stroke="#35445B" stroke-opacity="0.6"/>
+
+  <!-- Stylized "D" with a routing dot -->
+  <path d="M12 11v18h8.5c4.97 0 8.5-3.58 8.5-9s-3.53-9-8.5-9H12zm4.2 3.6h4.1c2.87 0 4.6 2.05 4.6 5.4s-1.73 5.4-4.6 5.4h-4.1V14.6z"
+        fill="#FFFFFF"/>
+
+  <!-- Accent node — a small indigo dot suggesting a network endpoint -->
+  <circle cx="28.5" cy="20" r="2.2" fill="#6E8BD6"/>
+  <circle cx="28.5" cy="20" r="3.4" stroke="#6E8BD6" stroke-opacity="0.35"/>
+</svg>
